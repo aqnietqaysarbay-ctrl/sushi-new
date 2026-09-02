@@ -1,0 +1,92 @@
+[
+  {
+    "img": "seventh.png",
+    "name": "California Roll",
+    "price": "¥ 450",
+    "portion": "8 pcs",
+    "taste": "Creamy",
+    "spiciness": "Mild",
+    "ingredients": "Crab, Avocado, Cucumber, Rice, Nori",
+    "weight": "250 g"
+  },
+  {
+    "img": "eigth.png",
+    "name": "Philadelphia Roll",
+    "price": "¥ 550",
+    "portion": "8 pcs",
+    "taste": "Rich",
+    "spiciness": "Mild",
+    "ingredients": "Salmon, Cream Cheese, Cucumber, Rice, Nori",
+    "weight": "270 g"
+  },
+  {
+    "img": "third.png",
+    "name": "Spicy Tuna Roll",
+    "price": "¥ 500",
+    "portion": "8 pcs",
+    "taste": "Savory",
+    "spiciness": "Hot",
+    "ingredients": "Tuna, Spicy Mayo, Rice, Nori",
+    "weight": "240 g"
+  },
+  {
+    "img": "fourth.png",
+    "name": "Dragon Roll",
+    "price": "¥ 650",
+    "portion": "8pcs",
+    "taste": "Savory",
+    "spiciness": "Medium",
+    "ingredients": "Eel, Avocado, Cucumber, Eel Sauce, Rice, Nori",
+    "weight": "300 g"
+  },
+  {
+    "img": "fifth.png",
+    "name": "Shrimp Tempura ",
+    "price": "¥ 480",
+    "portion": "8 pcs",
+    "taste": "Crispy",
+    "spiciness": "Mild",
+    "ingredients": "Shrimp Tempura, Avocado, Cucumber, Rice, Nori",
+    "weight": "280 g"
+  },
+  {
+    "img": "sixth.png",
+    "name": "Rainbow Roll",
+    "price": "¥ 600",
+    "portion": "8 pcs",
+    "taste": "Fresh",
+    "spiciness": "Mild",
+    "ingredients": "Salmon, Tuna, Avocado, Crab, Rice, Nori",
+    "weight": "290 g"
+  },
+  {
+    "img": "seventh.png",
+    "name": "Unagi Roll",
+    "price": "¥ 580",
+    "portion": "8 pcs",
+    "taste": "Smoky",
+    "spiciness": "Mild",
+    "ingredients": "Eel, Cucumber, Rice, Nori, Eel Sauce",
+    "weight": "260 g"
+  },
+  {
+    "img": "eigth.png",
+    "name": "Vegetable Roll",
+    "price": "¥ 300",
+    "portion": "8 pcs",
+    "taste": "Light",
+    "spiciness": "Mild",
+    "ingredients": "Avocado, Cucumber, Carrot, Rice, Nori",
+    "weight": "220 g"
+  },
+  {
+    "img": "fifth.png",
+    "name": "Salmon Nigiri",
+    "price": "¥ 250",
+    "portion": "2 pcs",
+    "taste": "Buttery",
+    "spiciness": "Mild",
+    "ingredients": "Salmon, Rice",
+    "weight": "120 g"
+  }
+]
