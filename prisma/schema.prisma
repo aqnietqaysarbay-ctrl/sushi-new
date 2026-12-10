@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id          String      @id
+  img         String
+  name        String
+  price       Int
+  portion     String
+  taste       String
+  spiciness   String
+  ingredients String
+  weight      String
+  stock       Int         @default(100)
+  sortOrder   Int         @default(0)
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  createdAt     DateTime    @default(now())
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  address       String?
+  tableNumber   String?
+  sauce         String
+  extras        String[]    @default([])
+  fulfillment   String
+  deliverySpeed String
+  orderTiming   String
+  scheduledAt   DateTime?
+  paymentMethod String
+  notes         String?
+  cutlery       Boolean     @default(true)
+  itemsTotal    Int
+  deliveryFee   Int
+  total         Int
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  name      String
+  email     String
+  message   String
+}

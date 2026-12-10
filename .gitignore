@@ -1,0 +1,7 @@
+node_modules/
+dist/
+generated/
+.env
+.pgdata/
+data/orders.json
+data/contact-messages.json
