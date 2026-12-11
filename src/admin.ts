@@ -1,3 +1,4 @@
+import { apiUrl } from "./shared/api.js";
 import {
   type SavedOrder,
   authHeaders,
@@ -132,7 +133,7 @@ async function load() {
   }
 
   try {
-    const ordersResponse = await fetch("/api/admin/orders", { headers: authHeaders() });
+    const ordersResponse = await fetch(apiUrl("/api/admin/orders"), { headers: authHeaders() });
 
     // 401 = not signed in, 403 = signed in but not an admin
     if (ordersResponse.status === 401 || ordersResponse.status === 403) {
@@ -142,7 +143,7 @@ async function load() {
     }
     if (!ordersResponse.ok) throw new Error("Could not load orders");
 
-    const messagesResponse = await fetch("/api/admin/messages", { headers: authHeaders() });
+    const messagesResponse = await fetch(apiUrl("/api/admin/messages"), { headers: authHeaders() });
     if (!messagesResponse.ok) throw new Error("Could not load messages");
 
     const orderList = readOrderList(await ordersResponse.json());
@@ -176,7 +177,7 @@ adminList.addEventListener("click", async (event) => {
   if (!(target instanceof HTMLButtonElement) || !target.dataset.id || !target.dataset.status) return;
 
   target.disabled = true;
-  const response = await fetch("/api/admin/orders/" + encodeURIComponent(target.dataset.id) + "/status", {
+  const response = await fetch(apiUrl("/api/admin/orders/" + encodeURIComponent(target.dataset.id) + "/status"), {
     method: "PUT",
     headers: authHeaders(),
     body: JSON.stringify({ status: target.dataset.status }),

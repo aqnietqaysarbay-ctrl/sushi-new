@@ -1,4 +1,13 @@
 (() => {
+  // src/shared/api.ts
+  var liveServer = "https://sushi-new.onrender.com";
+  function apiUrl(path) {
+    if (window.location.hostname.endsWith("github.io")) {
+      return liveServer + path;
+    }
+    return path;
+  }
+
   // src/shared/pages.ts
   function objectProperty(value, key) {
     if (value === null || typeof value !== "object") return void 0;
@@ -99,7 +108,7 @@
     return "\u25CF New";
   }
   function fulfillmentLabel(order) {
-    if (order.fulfillment === "delivery") return "\u{1F6F5} Delivery to " + (order.address ?? "");
+    if (order.fulfillment === "delivery") return "Delivery to " + (order.address ?? "");
     if (order.fulfillment === "dine_in") return "\u{1F37D} Table " + (order.tableNumber ?? "");
     return "\u{1F961} Pickup";
   }
@@ -185,7 +194,7 @@
     authStatus.classList.remove("ok");
     authStatus.textContent = "One moment\u2026";
     try {
-      const response = await fetch("/auth/" + mode, {
+      const response = await fetch(apiUrl("/auth/" + mode), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body)
@@ -250,7 +259,7 @@
       return;
     }
     try {
-      const meResponse = await fetch("/auth/me", { headers: authHeaders() });
+      const meResponse = await fetch(apiUrl("/auth/me"), { headers: authHeaders() });
       if (!meResponse.ok) {
         localStorage.removeItem("sushi-token");
         showSignIn();
@@ -269,7 +278,7 @@
       ordersPage.classList.remove("hidden");
       signOutButton.classList.remove("hidden");
       ordersStatus.textContent = "Loading your orders\u2026";
-      const ordersResponse = await fetch("/api/my-orders", { headers: authHeaders() });
+      const ordersResponse = await fetch(apiUrl("/api/my-orders"), { headers: authHeaders() });
       if (!ordersResponse.ok) throw new Error("Could not load orders");
       const orders = readOrderList(await ordersResponse.json());
       if (!orders) throw new Error("Orders response was not valid");

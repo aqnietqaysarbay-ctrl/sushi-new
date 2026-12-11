@@ -147,7 +147,7 @@ export function statusLabel(status: string) {
 }
 
 export function fulfillmentLabel(order: SavedOrder) {
-  if (order.fulfillment === "delivery") return "🛵 Delivery to " + (order.address ?? "");
+  if (order.fulfillment === "delivery") return "Delivery to " + (order.address ?? "");
   if (order.fulfillment === "dine_in") return "🍽 Table " + (order.tableNumber ?? "");
   return "🥡 Pickup";
 }

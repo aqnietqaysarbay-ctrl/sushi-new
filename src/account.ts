@@ -1,3 +1,4 @@
+import { apiUrl } from "./shared/api.js";
 import {
   type SavedOrder,
   authHeaders,
@@ -81,7 +82,7 @@ authForm.addEventListener("submit", async (event) => {
   authStatus.textContent = "One moment…";
 
   try {
-    const response = await fetch("/auth/" + mode, {
+    const response = await fetch(apiUrl("/auth/" + mode), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
@@ -156,7 +157,7 @@ async function loadAccount() {
   }
 
   try {
-    const meResponse = await fetch("/auth/me", { headers: authHeaders() });
+    const meResponse = await fetch(apiUrl("/auth/me"), { headers: authHeaders() });
     if (!meResponse.ok) {
       localStorage.removeItem("sushi-token");
       showSignIn();
@@ -179,7 +180,7 @@ async function loadAccount() {
     signOutButton.classList.remove("hidden");
 
     ordersStatus.textContent = "Loading your orders…";
-    const ordersResponse = await fetch("/api/my-orders", { headers: authHeaders() });
+    const ordersResponse = await fetch(apiUrl("/api/my-orders"), { headers: authHeaders() });
     if (!ordersResponse.ok) throw new Error("Could not load orders");
 
     const orders = readOrderList(await ordersResponse.json());

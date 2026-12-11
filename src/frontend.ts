@@ -1,3 +1,4 @@
+import { apiUrl } from "./shared/api.js";
 import type { MenuItem, OrderExtra, OrderRequest } from "./shared/types.js";
 
 const cart = new Map<string, number>();
@@ -175,7 +176,7 @@ function renderMenu(menu: MenuItem[]): void {
 
 async function loadMenu(): Promise<void> {
   try {
-    const response = await fetch("/api/products");
+    const response = await fetch(apiUrl("/api/products"));
     if (!response.ok) throw new Error("Menu could not be loaded.");
     renderMenu(await response.json() as MenuItem[]);
   } catch (error) {
@@ -242,7 +243,7 @@ orderForm?.addEventListener("submit", async (event) => {
   };
 
   try {
-    const response = await fetch("/api/orders", {
+    const response = await fetch(apiUrl("/api/orders"), {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -279,7 +280,7 @@ async function loadAccountLink(): Promise<void> {
   if (!accountLink || !token) return;
 
   try {
-    const response = await fetch("/auth/me", { headers: { Authorization: "Bearer " + token } });
+    const response = await fetch(apiUrl("/auth/me"), { headers: { Authorization: "Bearer " + token } });
     if (!response.ok) return;
     const result: unknown = await response.json();
     const user = result !== null && typeof result === "object" ? Reflect.get(result, "user") : undefined;
@@ -315,7 +316,7 @@ contactForm?.addEventListener("submit", async (event) => {
   if (submitButton) submitButton.disabled = true;
   if (status) status.textContent = "Sending your message…";
   try {
-    const response = await fetch("/api/contact", {
+    const response = await fetch(apiUrl("/api/contact"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(inquiry),

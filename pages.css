@@ -421,8 +421,8 @@ button {
 }
 
 .items img {
-  width: 44px;
-  height: 44px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
 }
 
@@ -525,6 +525,11 @@ button {
 }
 
 @media (max-width: 760px) {
+  .items img {
+    width: 64px;
+    height: 64px;
+  }
+
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }

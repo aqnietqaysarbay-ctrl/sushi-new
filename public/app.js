@@ -1,4 +1,13 @@
 (() => {
+  // src/shared/api.ts
+  var liveServer = "https://sushi-new.onrender.com";
+  function apiUrl(path) {
+    if (window.location.hostname.endsWith("github.io")) {
+      return liveServer + path;
+    }
+    return path;
+  }
+
   // src/frontend.ts
   var cart = /* @__PURE__ */ new Map();
   var menuCards = Array.from(document.querySelectorAll(".card"));
@@ -164,7 +173,7 @@
   }
   async function loadMenu() {
     try {
-      const response = await fetch("/api/products");
+      const response = await fetch(apiUrl("/api/products"));
       if (!response.ok) throw new Error("Menu could not be loaded.");
       renderMenu(await response.json());
     } catch (error) {
@@ -227,7 +236,7 @@
       cutlery: formData.has("cutlery")
     };
     try {
-      const response = await fetch("/api/orders", {
+      const response = await fetch(apiUrl("/api/orders"), {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -259,7 +268,7 @@
     const token = localStorage.getItem("sushi-token");
     if (!accountLink || !token) return;
     try {
-      const response = await fetch("/auth/me", { headers: { Authorization: "Bearer " + token } });
+      const response = await fetch(apiUrl("/auth/me"), { headers: { Authorization: "Bearer " + token } });
       if (!response.ok) return;
       const result = await response.json();
       const user = result !== null && typeof result === "object" ? Reflect.get(result, "user") : void 0;
@@ -291,7 +300,7 @@
     if (submitButton) submitButton.disabled = true;
     if (status) status.textContent = "Sending your message\u2026";
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(apiUrl("/api/contact"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(inquiry)

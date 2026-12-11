@@ -1,4 +1,13 @@
 (() => {
+  // src/shared/api.ts
+  var liveServer = "https://sushi-new.onrender.com";
+  function apiUrl(path) {
+    if (window.location.hostname.endsWith("github.io")) {
+      return liveServer + path;
+    }
+    return path;
+  }
+
   // src/shared/pages.ts
   function objectProperty(value, key) {
     if (value === null || typeof value !== "object") return void 0;
@@ -99,7 +108,7 @@
     return "\u25CF New";
   }
   function fulfillmentLabel(order) {
-    if (order.fulfillment === "delivery") return "\u{1F6F5} Delivery to " + (order.address ?? "");
+    if (order.fulfillment === "delivery") return "Delivery to " + (order.address ?? "");
     if (order.fulfillment === "dine_in") return "\u{1F37D} Table " + (order.tableNumber ?? "");
     return "\u{1F961} Pickup";
   }
@@ -223,14 +232,14 @@
       return;
     }
     try {
-      const ordersResponse = await fetch("/api/admin/orders", { headers: authHeaders() });
+      const ordersResponse = await fetch(apiUrl("/api/admin/orders"), { headers: authHeaders() });
       if (ordersResponse.status === 401 || ordersResponse.status === 403) {
         adminStatus.innerHTML = 'Only admins can open this page. <a href="account.html">Go to your account \u2192</a>';
         dashboard.classList.add("hidden");
         return;
       }
       if (!ordersResponse.ok) throw new Error("Could not load orders");
-      const messagesResponse = await fetch("/api/admin/messages", { headers: authHeaders() });
+      const messagesResponse = await fetch(apiUrl("/api/admin/messages"), { headers: authHeaders() });
       if (!messagesResponse.ok) throw new Error("Could not load messages");
       const orderList = readOrderList(await ordersResponse.json());
       const messageList = readMessages(await messagesResponse.json());
@@ -258,7 +267,7 @@
     const target = event.target;
     if (!(target instanceof HTMLButtonElement) || !target.dataset.id || !target.dataset.status) return;
     target.disabled = true;
-    const response = await fetch("/api/admin/orders/" + encodeURIComponent(target.dataset.id) + "/status", {
+    const response = await fetch(apiUrl("/api/admin/orders/" + encodeURIComponent(target.dataset.id) + "/status"), {
       method: "PUT",
       headers: authHeaders(),
       body: JSON.stringify({ status: target.dataset.status })
