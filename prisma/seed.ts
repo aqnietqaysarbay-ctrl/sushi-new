@@ -1,52 +1,63 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { z } from "zod";
 import { prisma } from "../server/lib/prisma.js";
 
-async function main(): Promise<void> {
-  const products = JSON.parse(await readFile(resolve("data.json"), "utf8")) as Array<{
-    img: string;
-    name: string;
-    price: string | number;
-    portion: string;
-    taste: string;
-    spiciness: string;
-    ingredients: string;
-    weight: string;
-  }>;
+// What one product in data.json looks like
+const productSchema = z.object({
+  img: z.string(),
+  name: z.string(),
+  price: z.string(),
+  portion: z.string(),
+  taste: z.string(),
+  spiciness: z.string(),
+  ingredients: z.string(),
+  weight: z.string(),
+});
 
-  for (const [index, product] of products.entries()) {
-    const id = `sushi-${index + 1}`;
-    const price = typeof product.price === "number" ? product.price : Number(product.price.replace(/[^\d.]/g, ""));
-    await prisma.product.upsert({
-      where: { id },
-      update: {
-        img: product.img,
-        name: product.name.trim(),
-        price,
-        portion: product.portion,
-        taste: product.taste,
-        spiciness: product.spiciness,
-        ingredients: product.ingredients,
-        weight: product.weight,
-        sortOrder: index,
-      },
-      create: {
-        id,
-        img: product.img,
-        name: product.name.trim(),
-        price,
-        portion: product.portion,
-        taste: product.taste,
-        spiciness: product.spiciness,
-        ingredients: product.ingredients,
-        weight: product.weight,
-        sortOrder: index,
-      },
-    });
+async function main() {
+  const text = await readFile("data.json", "utf8");
+  const result = z.array(productSchema).safeParse(JSON.parse(text));
+
+  if (!result.success) {
+    console.error("data.json is not valid:", result.error.issues);
+    process.exitCode = 1;
+    return;
   }
 
-  console.log(`Added ${products.length} menu products to PostgreSQL.`);
+  const products = result.data;
+  let index = 0;
+
+  for (const product of products) {
+    const id = "sushi-" + (index + 1);
+
+    // "¥ 450" -> 450
+    const price = Number(product.price.replace("¥", "").trim());
+
+    const data = {
+      img: product.img,
+      name: product.name.trim(),
+      price: price,
+      portion: product.portion,
+      taste: product.taste,
+      spiciness: product.spiciness,
+      ingredients: product.ingredients,
+      weight: product.weight,
+      sortOrder: index,
+    };
+
+    // upsert = update the product if it exists, create it if it does not
+    // Stock is not in "update", so running the seed again keeps current stock
+    await prisma.product.upsert({
+      where: { id: id },
+      update: data,
+      create: { id: id, ...data },
+    });
+
+    index = index + 1;
+  }
+
+  console.log("Added " + products.length + " menu products to PostgreSQL.");
 }
 
 main()

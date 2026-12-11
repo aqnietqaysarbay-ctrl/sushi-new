@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My account | SUSHI Art of Food</title>
+    <link rel="stylesheet" href="./pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span>🍣</span> SUSHI ART</a>
+      <nav class="topbar-links">
+        <a class="pill" href="index.html#menu">MENU</a>
+        <a class="pill pill-red hidden" id="adminLink" href="admin.html">ADMIN</a>
+        <button class="pill hidden" id="signOutBtn" type="button">SIGN OUT</button>
+      </nav>
+    </header>
+
+    <!-- signed out: sign in / create account -->
+    <section class="auth-box hidden" id="authBox">
+      <div class="icon">🍣</div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p>Sign in to see your order history.</p>
+      <div class="tabs">
+        <button class="active" type="button" data-mode="login">Sign in</button>
+        <button type="button" data-mode="register">Create account</button>
+      </div>
+      <form id="authForm">
+        <label class="field hidden" id="nameField">
+          <span>Your name</span>
+          <input name="name" autocomplete="name" maxlength="100" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required />
+        </label>
+        <p class="status" id="authStatus" role="status"></p>
+        <button class="btn btn-red" id="authSubmit" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <!-- signed in: order history -->
+    <main class="page hidden" id="ordersPage">
+      <div class="title">
+        <div>
+          <h1>Hello, <span id="userName"></span></h1>
+          <p id="userEmail"></p>
+        </div>
+        <a class="btn btn-red" href="index.html#menu">🍣 Order again</a>
+      </div>
+
+      <section class="stats">
+        <div class="stat red"><strong id="statOrders">0</strong><span>Orders</span></div>
+        <div class="stat"><strong id="statActive">0</strong><span>In the kitchen</span></div>
+        <div class="stat"><strong id="statRolls">0</strong><span>Rolls eaten</span></div>
+        <div class="stat"><strong id="statSpent">¥ 0</strong><span>Total spent</span></div>
+      </section>
+
+      <p class="status" id="ordersStatus"></p>
+      <div class="orders" id="ordersList"></div>
+    </main>
+
+    <script src="./public/account.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | SUSHI Art of Food</title>
+    <link rel="stylesheet" href="./pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html"><span>🍣</span> SUSHI ADMIN</a>
+      <nav class="topbar-links">
+        <a class="pill" href="index.html">WEBSITE</a>
+        <a class="pill" href="account.html">MY ACCOUNT</a>
+        <button class="pill pill-red" id="refreshBtn" type="button">↻ REFRESH</button>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="title">
+        <div>
+          <h1>Kitchen <span>dashboard</span></h1>
+          <p id="updatedAt">Loading…</p>
+        </div>
+      </div>
+
+      <p class="status" id="adminStatus"></p>
+
+      <div id="dashboard" class="hidden">
+        <section class="stats">
+          <div class="stat red"><strong id="statNew">0</strong><span>New orders</span></div>
+          <div class="stat"><strong id="statPreparing">0</strong><span>Preparing</span></div>
+          <div class="stat"><strong id="statDone">0</strong><span>Done</span></div>
+          <div class="stat"><strong id="statRevenue">¥ 0</strong><span>Revenue</span></div>
+        </section>
+
+        <div class="filters" id="filters">
+          <button class="active" type="button" data-filter="all">All orders</button>
+          <button type="button" data-filter="new">New</button>
+          <button type="button" data-filter="preparing">Preparing</button>
+          <button type="button" data-filter="done">Done</button>
+          <button type="button" data-filter="messages">✉ Messages <span id="messageCount"></span></button>
+        </div>
+
+        <div class="orders" id="adminList"></div>
+      </div>
+    </main>
+
+    <script src="./public/admin.js" defer></script>
+  </body>
+</html>

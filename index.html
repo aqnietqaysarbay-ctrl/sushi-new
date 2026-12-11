@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SUSHI | Art of Food</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="./style.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&family=Oswald:wght@400;700&family=Teko:wght@300;600&display=swap"
       rel="stylesheet"
@@ -23,6 +23,7 @@
             </li>
             <li><a href="#menu">MENU</a></li>
             <li><a href="#branches">BRANCHES</a></li>
+            <li><a href="account.html" id="accountLink">ACCOUNT</a></li>
             <li class="checkout-pill" role="button" tabindex="0">CHECKOUT</li>
           </ul>
         </nav>
@@ -40,7 +41,8 @@
             spot for lunch with friends or a relaxing dinner.
           </p>
           <div style="display: flex; flex-direction: column; gap: 10px">
-            <a href="#contact"
+            <a
+              href="#contact"
               style="
                 display: block;
                 background-color: #1a1a1a;
@@ -54,7 +56,8 @@
             >
               GET IN TOUCH
             </a>
-            <a href="#popular"
+            <a
+              href="#popular"
               style="
                 display: block;
                 background-color: #1a1a1a;
@@ -603,15 +606,40 @@
           <form class="form-container" id="contactForm">
             <div class="input-group">
               <label for="contactName">NAME</label>
-              <input id="contactName" name="name" type="text" placeholder="ENTER YOUR NAME" minlength="2" maxlength="100" autocomplete="name" required />
+              <input
+                id="contactName"
+                name="name"
+                type="text"
+                placeholder="ENTER YOUR NAME"
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                required
+              />
             </div>
             <div class="input-group">
               <label for="contactEmail">EMAIL</label>
-              <input id="contactEmail" name="email" type="email" placeholder="ENTER YOUR EMAIL" maxlength="254" autocomplete="email" required />
+              <input
+                id="contactEmail"
+                name="email"
+                type="email"
+                placeholder="ENTER YOUR EMAIL"
+                maxlength="254"
+                autocomplete="email"
+                required
+              />
             </div>
             <div class="input-group">
               <label for="contactMessage">MESSAGE</label>
-              <textarea id="contactMessage" name="message" placeholder="HOW CAN WE HELP?" rows="4" minlength="10" maxlength="1500" required></textarea>
+              <textarea
+                id="contactMessage"
+                name="message"
+                placeholder="HOW CAN WE HELP?"
+                rows="4"
+                minlength="10"
+                maxlength="1500"
+                required
+              ></textarea>
             </div>
             <button class="submit-btn" type="submit">SUBMIT</button>
             <p id="contactStatus" role="status" aria-live="polite"></p>
@@ -670,7 +698,9 @@
 
       <div class="cart-overlay hidden">
         <form class="cart-modal" id="orderForm">
-          <button class="close-cart" type="button" aria-label="Close checkout">✕</button>
+          <button class="close-cart" type="button" aria-label="Close checkout">
+            ✕
+          </button>
           <div class="cart-header">
             <h2>YOUR ORDER</h2>
             <p class="cart-price" id="cartItemPrice">¥ 0</p>
@@ -680,23 +710,47 @@
           <div class="order-totals">
             <p>Food and extras <span id="itemsTotal">¥ 0</span></p>
             <p>Delivery <span id="deliveryFee">¥ 0</span></p>
-            <p class="order-grand-total">Total <span id="cartTotal">¥ 0</span></p>
+            <p class="order-grand-total">
+              Total <span id="cartTotal">¥ 0</span>
+            </p>
           </div>
 
           <div class="cart-body">
             <div class="section">
               <label>CHOOSE SAUCE</label>
               <div class="option-grid">
-                <label class="chip"><input type="radio" name="sauce" value="soy" checked /><span>Soy Sauce</span></label>
-                <label class="chip"><input type="radio" name="sauce" value="spicy" /><span>Spicy Mayo</span></label>
-                <label class="chip"><input type="radio" name="sauce" value="eel" /><span>Eel Sauce</span></label>
+                <label class="chip"
+                  ><input type="radio" name="sauce" value="soy" checked /><span
+                    >Soy Sauce</span
+                  ></label
+                >
+                <label class="chip"
+                  ><input type="radio" name="sauce" value="spicy" /><span
+                    >Spicy Mayo</span
+                  ></label
+                >
+                <label class="chip"
+                  ><input type="radio" name="sauce" value="eel" /><span
+                    >Eel Sauce</span
+                  ></label
+                >
               </div>
             </div>
 
             <div class="section">
               <label>ADD TO YOUR ORDER</label>
-              <div class="checkout-choice"><label><input type="checkbox" name="extras" value="cola" /> Cola</label><span>¥ 200</span></div>
-              <div class="checkout-choice"><label><input type="checkbox" name="extras" value="miso_soup" /> Miso soup</label><span>¥ 180</span></div>
+              <div class="checkout-choice">
+                <label
+                  ><input type="checkbox" name="extras" value="cola" />
+                  Cola</label
+                ><span>¥ 200</span>
+              </div>
+              <div class="checkout-choice">
+                <label
+                  ><input type="checkbox" name="extras" value="miso_soup" />
+                  Miso soup</label
+                ><span>¥ 180</span>
+              </div>
             </div>
 
             <div class="section">
@@ -710,7 +764,11 @@
 
             <div class="section" id="deliveryOptions">
               <label for="deliverySpeed">DELIVERY SPEED</label>
-              <select class="cart-input" id="deliverySpeed" name="deliverySpeed">
+              <select
+                class="cart-input"
+                id="deliverySpeed"
+                name="deliverySpeed"
+              >
                 <option value="standard">Standard delivery · ¥ 500</option>
                 <option value="express">Express delivery · ¥ 900</option>
               </select>
@@ -722,21 +780,74 @@
                 <option value="asap">As soon as possible</option>
                 <option value="scheduled">Schedule for later</option>
               </select>
-              <input class="cart-input hidden" type="datetime-local" id="scheduledAt" name="scheduledAt" />
+              <input
+                class="cart-input hidden"
+                type="datetime-local"
+                id="scheduledAt"
+                name="scheduledAt"
+              />
             </div>
 
             <div class="section">
               <label for="customerName">YOUR DETAILS</label>
-              <input class="cart-input" id="customerName" name="customerName" type="text" placeholder="YOUR NAME" minlength="2" maxlength="100" autocomplete="name" required />
-              <input class="cart-input" id="customerPhone" name="customerPhone" type="tel" placeholder="PHONE NUMBER" minlength="7" maxlength="24" autocomplete="tel" required />
-              <input class="cart-input" id="customerEmail" name="customerEmail" type="email" placeholder="EMAIL (OPTIONAL)" autocomplete="email" />
-              <input class="cart-input" id="deliveryAddress" name="address" type="text" placeholder="DELIVERY ADDRESS" minlength="5" maxlength="300" autocomplete="street-address" required />
-              <input class="cart-input hidden" id="tableNumber" name="tableNumber" type="text" placeholder="TABLE NUMBER" maxlength="10" />
+              <input
+                class="cart-input"
+                id="customerName"
+                name="customerName"
+                type="text"
+                placeholder="YOUR NAME"
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                required
+              />
+              <input
+                class="cart-input"
+                id="customerPhone"
+                name="customerPhone"
+                type="tel"
+                placeholder="PHONE NUMBER"
+                minlength="7"
+                maxlength="24"
+                autocomplete="tel"
+                required
+              />
+              <input
+                class="cart-input"
+                id="customerEmail"
+                name="customerEmail"
+                type="email"
+                placeholder="EMAIL (OPTIONAL)"
+                autocomplete="email"
+              />
+              <input
+                class="cart-input"
+                id="deliveryAddress"
+                name="address"
+                type="text"
+                placeholder="DELIVERY ADDRESS"
+                minlength="5"
+                maxlength="300"
+                autocomplete="street-address"
+                required
+              />
+              <input
+                class="cart-input hidden"
+                id="tableNumber"
+                name="tableNumber"
+                type="text"
+                placeholder="TABLE NUMBER"
+                maxlength="10"
+              />
             </div>
 
             <div class="section">
               <label for="paymentMethod">PAYMENT</label>
-              <select class="cart-input" id="paymentMethod" name="paymentMethod">
+              <select
+                class="cart-input"
+                id="paymentMethod"
+                name="paymentMethod"
+              >
                 <option value="cash">Cash</option>
                 <option value="card_on_delivery">Card to courier</option>
                 <option value="at_counter">Pay at counter</option>
@@ -745,19 +856,33 @@
 
             <div class="section">
               <label for="orderNotes">NOTES FOR THE KITCHEN OR DRIVER</label>
-              <textarea class="cart-input" id="orderNotes" name="notes" rows="3" maxlength="500" placeholder="Allergies, gate code, or other requests"></textarea>
-              <label class="cutlery-choice"><input type="checkbox" name="cutlery" checked /> Include chopsticks and cutlery</label>
+              <textarea
+                class="cart-input"
+                id="orderNotes"
+                name="notes"
+                rows="3"
+                maxlength="500"
+                placeholder="Allergies, gate code, or other requests"
+              ></textarea>
+              <label class="cutlery-choice"
+                ><input type="checkbox" name="cutlery" checked /> Include
+                chopsticks and cutlery</label
+              >
             </div>
           </div>
 
           <p id="orderStatus" role="status" aria-live="polite"></p>
           <button class="add-to-order" type="submit">PLACE ORDER</button>
-          <p class="checkout-payment-note">No card details are collected here. Pay when your order arrives.</p>
+          <p class="checkout-payment-note">
+            No card details are collected here. Pay when your order arrives.
+          </p>
         </form>
       </div>
       <div class="final hidden">
         <div class="final-modal">
-          <h1 style="text-align: center">Your order was successfully accepted!</h1>
+          <h1 style="text-align: center">
+            Your order was successfully accepted!
+          </h1>
           <p id="orderConfirmation"></p>
           <p id="confirmationTotal"></p>
           <p id="confirmationNumber"></p>
@@ -766,6 +891,6 @@
       </div>
     </div>
 
-    <script src="public/app.js" defer></script>
+    <script src="./public/app.js" defer></script>
   </body>
 </html>
