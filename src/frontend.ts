@@ -244,7 +244,11 @@ orderForm?.addEventListener("submit", async (event) => {
   try {
     const response = await fetch("/api/orders", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        // signed in: the order is saved to the account. Guests send no token
+        Authorization: "Bearer " + (localStorage.getItem("sushi-token") ?? ""),
+      },
       body: JSON.stringify(request),
     });
     const result = await response.json() as { error?: string; id?: string; total?: number };
@@ -267,8 +271,35 @@ orderForm?.addEventListener("submit", async (event) => {
   }
 });
 
+////////// ACCOUNT LINK IN THE MENU
+// If the customer is signed in, show their name and fill the order form for them
+async function loadAccountLink(): Promise<void> {
+  const accountLink = document.querySelector<HTMLElement>("#accountLink");
+  const token = localStorage.getItem("sushi-token");
+  if (!accountLink || !token) return;
+
+  try {
+    const response = await fetch("/auth/me", { headers: { Authorization: "Bearer " + token } });
+    if (!response.ok) return;
+    const result: unknown = await response.json();
+    const user = result !== null && typeof result === "object" ? Reflect.get(result, "user") : undefined;
+    const name = user !== null && typeof user === "object" ? Reflect.get(user, "name") : undefined;
+    const email = user !== null && typeof user === "object" ? Reflect.get(user, "email") : undefined;
+    if (typeof name !== "string") return;
+
+    accountLink.textContent = "MY ORDERS";
+    const nameField = document.querySelector<HTMLInputElement>("#customerName");
+    const emailField = document.querySelector<HTMLInputElement>("#customerEmail");
+    if (nameField && !nameField.value) nameField.value = name;
+    if (emailField && !emailField.value && typeof email === "string") emailField.value = email;
+  } catch {
+    // no server: the link just stays "ACCOUNT"
+  }
+}
+
 updateCheckoutFields();
 void loadMenu();
+void loadAccountLink();
 
 const contactForm = document.querySelector<HTMLFormElement>("#contactForm");
 contactForm?.addEventListener("submit", async (event) => {

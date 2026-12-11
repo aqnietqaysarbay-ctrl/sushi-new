@@ -1,8 +1,17 @@
 import "dotenv/config";
-import express from "express";
+import express, { type Request } from "express";
 import cors from "cors";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "./lib/prisma.js";
+
+let jwtSecret = "";
+if (process.env.JWT_SECRET) {
+  jwtSecret = process.env.JWT_SECRET;
+} else {
+  throw new Error("JWT_SECRET is missing in .env");
+}
 
 const app = express();
 
@@ -82,7 +91,7 @@ const orderSchema = z.object({
   ),
   notes: z.string().trim().max(500, "Notes are too long").optional(),
   cutlery: z.boolean("Choose if you need cutlery"),
-});
+});    
 
 const contactSchema = z.object({
   name: z
@@ -96,6 +105,207 @@ const contactSchema = z.object({
     .trim()
     .min(10, "Write a message")
     .max(1500, "Message is too long"),
+});
+
+const registerSchema = z.object({
+  name: z
+    .string("Enter your name")
+    .trim()
+    .min(2, "Enter your name")
+    .max(100, "Name is too long"),
+  email: z.email("Enter a valid email").max(254, "Email is too long"),
+  password: z
+    .string("Enter a password")
+    .min(8, "Password must be 8–72 characters")
+    .max(72, "Password must be 8–72 characters"),
+});
+
+const loginSchema = z.object({
+  email: z.string("Enter your email").trim().min(1, "Enter your email"),
+  password: z.string("Enter your password").min(1, "Enter your password"),
+});
+
+const statusSchema = z.object({
+  status: z.enum(["new", "preparing", "done"], "Status must be new, preparing or done"),
+});
+
+const tokenSchema = z.object({
+  userId: z.number(),
+});
+
+////////// CHECK TOKEN
+// Returns the customer id from the "Authorization: Bearer ..." header, or null
+function getUserId(req: Request) {
+  const header = req.headers.authorization;
+
+  if (!header || !header.startsWith("Bearer ")) {
+    return null;
+  }
+
+  const token = header.replace("Bearer ", "");
+
+  try {
+    const payload = jwt.verify(token, jwtSecret);
+    const result = tokenSchema.safeParse(payload);
+
+    if (!result.success) {
+      return null;
+    }
+
+    return result.data.userId;
+  } catch (error) {
+    return null;
+  }
+}
+
+////////// REGISTER
+app.post("/auth/register", async (req, res) => {
+  try {
+    const result = registerSchema.safeParse(req.body);
+
+    if (!result.success) {
+      let message = "Check your details";
+      const firstIssue = result.error.issues[0];
+      if (firstIssue) {
+        message = firstIssue.message;
+      }
+
+      return res.status(400).json({
+        error: message,
+        errors: result.error.issues,
+      });
+    }
+
+    const email = result.data.email.toLowerCase();
+
+    const existing = await prisma.customer.findUnique({
+      where: { email: email },
+    });
+
+    if (existing) {
+      return res.status(400).json({
+        error: "This email is already registered",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(result.data.password, 10);
+
+    // role is never taken from the request, new accounts are always "customer"
+    const customer = await prisma.customer.create({
+      data: {
+        name: result.data.name,
+        email: email,
+        password: hashedPassword,
+      },
+    });
+
+    res.status(201).json({
+      user: {
+        id: customer.id,
+        name: customer.name,
+        email: customer.email,
+        role: customer.role,
+      },
+    });
+  } catch (error) {
+    console.error("REGISTER ERROR:", error);
+    res.status(500).json({
+      error: "Could not create your account",
+    });
+  }
+});
+
+////////// LOGIN
+app.post("/auth/login", async (req, res) => {
+  try {
+    const result = loginSchema.safeParse(req.body);
+
+    if (!result.success) {
+      let message = "Check your details";
+      const firstIssue = result.error.issues[0];
+      if (firstIssue) {
+        message = firstIssue.message;
+      }
+
+      return res.status(400).json({
+        error: message,
+        errors: result.error.issues,
+      });
+    }
+
+    const customer = await prisma.customer.findUnique({
+      where: { email: result.data.email.toLowerCase() },
+    });
+
+    if (!customer) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(result.data.password, customer.password);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    const token = jwt.sign({ userId: customer.id }, jwtSecret, {
+      expiresIn: "7d",
+    });
+
+    res.status(200).json({
+      token: token,
+      user: {
+        id: customer.id,
+        name: customer.name,
+        email: customer.email,
+        role: customer.role,
+      },
+    });
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+    res.status(500).json({
+      error: "Could not sign you in",
+    });
+  }
+});
+
+////////// GET CURRENT USER
+app.get("/auth/me", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in to use your account",
+      });
+    }
+
+    const customer = await prisma.customer.findUnique({
+      where: { id: userID },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    if (!customer) {
+      return res.status(404).json({
+        error: "Account not found",
+      });
+    }
+
+    res.status(200).json({ user: customer });
+  } catch (error) {
+    console.error("ME ERROR:", error);
+    res.status(500).json({
+      error: "Could not load your account",
+    });
+  }
 });
 
 ////////// GET PRODUCTS
@@ -244,6 +454,19 @@ app.post("/api/orders", async (req, res) => {
       notes = body.notes;
     }
 
+    // If the customer is signed in, the order is saved to their account.
+    // Without a token it is a guest order.
+    let customerId: number | null = null;
+    const userID = getUserId(req);
+    if (userID) {
+      const customer = await prisma.customer.findUnique({
+        where: { id: userID },
+      });
+      if (customer) {
+        customerId = customer.id;
+      }
+    }
+
     // A transaction: everything inside succeeds together or nothing is saved
     const order = await prisma.$transaction(async (tx) => {
       for (const item of orderItems) {
@@ -282,6 +505,7 @@ app.post("/api/orders", async (req, res) => {
           itemsTotal: itemsTotal,
           deliveryFee: deliveryFee,
           total: itemsTotal + deliveryFee,
+          customerId: customerId,
           items: {
             create: orderItems,
           },
@@ -338,6 +562,179 @@ app.post("/api/contact", async (req, res) => {
     console.error("CONTACT ERROR:", error);
     res.status(500).json({
       error: "Could not save your message",
+    });
+  }
+});
+
+////////// MY ORDERS
+app.get("/api/my-orders", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in to see your orders",
+      });
+    }
+
+    const orders = await prisma.order.findMany({
+      where: { customerId: userID },
+      include: {
+        items: {
+          include: { product: { select: { name: true, img: true } } },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    res.status(200).json(orders);
+  } catch (error) {
+    console.error("MY ORDERS ERROR:", error);
+    res.status(500).json({
+      error: "Could not load your orders",
+    });
+  }
+});
+
+////////// CHECK ADMIN
+// The role is read from the database every time, never from the token or the frontend
+async function isAdmin(userID: number | null) {
+  if (!userID) {
+    return false;
+  }
+
+  const customer = await prisma.customer.findUnique({
+    where: { id: userID },
+  });
+
+  if (!customer || customer.role !== "admin") {
+    return false;
+  }
+
+  return true;
+}
+
+////////// ADMIN: ALL ORDERS
+app.get("/api/admin/orders", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in first",
+      });
+    }
+
+    if (!(await isAdmin(userID))) {
+      return res.status(403).json({
+        error: "Only admins can see this page",
+      });
+    }
+
+    const orders = await prisma.order.findMany({
+      include: {
+        items: {
+          include: { product: { select: { name: true, img: true } } },
+        },
+        customer: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    res.status(200).json(orders);
+  } catch (error) {
+    console.error("ADMIN ORDERS ERROR:", error);
+    res.status(500).json({
+      error: "Could not load orders",
+    });
+  }
+});
+
+////////// ADMIN: CHANGE ORDER STATUS
+app.put("/api/admin/orders/:id/status", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in first",
+      });
+    }
+
+    if (!(await isAdmin(userID))) {
+      return res.status(403).json({
+        error: "Only admins can change orders",
+      });
+    }
+
+    const result = statusSchema.safeParse(req.body);
+
+    if (!result.success) {
+      let message = "Check your details";
+      const firstIssue = result.error.issues[0];
+      if (firstIssue) {
+        message = firstIssue.message;
+      }
+
+      return res.status(400).json({
+        error: message,
+        errors: result.error.issues,
+      });
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: req.params.id },
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        error: "Order not found",
+      });
+    }
+
+    const updated = await prisma.order.update({
+      where: { id: order.id },
+      data: { status: result.data.status },
+    });
+
+    res.status(200).json({
+      id: updated.id,
+      status: updated.status,
+    });
+  } catch (error) {
+    console.error("ORDER STATUS ERROR:", error);
+    res.status(500).json({
+      error: "Could not change the order status",
+    });
+  }
+});
+
+////////// ADMIN: CONTACT MESSAGES
+app.get("/api/admin/messages", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in first",
+      });
+    }
+
+    if (!(await isAdmin(userID))) {
+      return res.status(403).json({
+        error: "Only admins can see messages",
+      });
+    }
+
+    const messages = await prisma.contactInquiry.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+
+    res.status(200).json(messages);
+  } catch (error) {
+    console.error("ADMIN MESSAGES ERROR:", error);
+    res.status(500).json({
+      error: "Could not load messages",
     });
   }
 });

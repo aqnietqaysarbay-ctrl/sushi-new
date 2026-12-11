@@ -1,6 +1,8 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  // write ".js" in imports, so the built server (node dist/...) can load the client
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -43,6 +45,13 @@ model Order {
   deliveryFee   Int
   total         Int
   items         OrderItem[]
+  // empty for guest orders, so guests can still order
+  customerId    Int?
+  customer      Customer?   @relation(fields: [customerId], references: [id])
+  // "new", "preparing" or "done" - changed by the admin
+  status        String      @default("new")
+
+  @@index([customerId])
 }
 
 model OrderItem {
@@ -63,4 +72,15 @@ model ContactInquiry {
   name      String
   email     String
   message   String
+}
+
+// A customer account. role is "customer" or "admin"
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("customer")
+  createdAt DateTime @default(now())
+  orders    Order[]
 }

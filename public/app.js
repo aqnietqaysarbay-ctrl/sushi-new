@@ -229,7 +229,11 @@
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          // signed in: the order is saved to the account. Guests send no token
+          Authorization: "Bearer " + (localStorage.getItem("sushi-token") ?? "")
+        },
         body: JSON.stringify(request)
       });
       const result = await response.json();
@@ -250,8 +254,29 @@
       if (submitButton) submitButton.disabled = false;
     }
   });
+  async function loadAccountLink() {
+    const accountLink = document.querySelector("#accountLink");
+    const token = localStorage.getItem("sushi-token");
+    if (!accountLink || !token) return;
+    try {
+      const response = await fetch("/auth/me", { headers: { Authorization: "Bearer " + token } });
+      if (!response.ok) return;
+      const result = await response.json();
+      const user = result !== null && typeof result === "object" ? Reflect.get(result, "user") : void 0;
+      const name = user !== null && typeof user === "object" ? Reflect.get(user, "name") : void 0;
+      const email = user !== null && typeof user === "object" ? Reflect.get(user, "email") : void 0;
+      if (typeof name !== "string") return;
+      accountLink.textContent = "MY ORDERS";
+      const nameField = document.querySelector("#customerName");
+      const emailField = document.querySelector("#customerEmail");
+      if (nameField && !nameField.value) nameField.value = name;
+      if (emailField && !emailField.value && typeof email === "string") emailField.value = email;
+    } catch {
+    }
+  }
   updateCheckoutFields();
   void loadMenu();
+  void loadAccountLink();
   var contactForm = document.querySelector("#contactForm");
   contactForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
